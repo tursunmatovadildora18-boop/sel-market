@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sel Market</title>
+<style>
+:root{--main:#6d3df0;--main-d:#4c24c4;--bg:#f6f5fb;--text:#1d1a2e;--muted:#7b7890;--card:#fff;--line:#e8e6f2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);padding-bottom:70px}
+header{background:linear-gradient(120deg,var(--main-d),var(--main));color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{font-size:22px;font-weight:800;margin:0}
+.actions{display:flex;gap:8px;align-items:center}
+.lang button{border:1px solid #fff8;background:transparent;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+.lang button.on{background:#fff;color:var(--main-d)}
+.cart-btn{position:relative;border:0;background:#fff;color:var(--main-d);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+.cart-btn b{background:#ff3b6b;color:#fff;border-radius:10px;padding:1px 7px;font-size:12px;margin-left:4px}
+#search{width:100%;margin-top:10px;padding:12px 16px;border:0;border-radius:24px;font-size:15px}
+nav{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}
+nav button{white-space:nowrap;border:0;background:#efebff;color:var(--main-d);padding:10px 14px;border-radius:20px;cursor:pointer;font-weight:700}
+nav button.on{background:var(--main);color:#fff}
+.banner{margin:14px 16px;padding:22px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#7b4bff,#b08cff)}
+.banner h2{margin:0 0 6px;font-size:22px}
+.banner p{margin:0;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:6px 16px 16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(6,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column}
+.pic{height:110px;display:grid;place-items:center;font-size:56px;background:#f4f1ff;border-radius:10px;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{font-size:14px;margin:10px 0 4px;min-height:34px}
+.desc{color:var(--muted);font-size:11px;line-height:1.4;margin-bottom:6px}
+.price{color:var(--main-d);font-weight:800}
+.card button{margin-top:auto;border:0;background:var(--main);color:#fff;padding:10px;border-radius:10px;cursor:pointer;font-weight:700}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.overlay{display:none;position:fixed;inset:0;background:#0007;z-index:40}
+.overlay.show{display:block}
+.drawer{position:fixed;top:0;right:-420px;width:min(100%,400px);height:100%;background:#fff;z-index:50;transition:right .25s;display:flex;flex-direction:column}
+.drawer.show{right:0}
+.drawer header{position:static;display:flex;justify-content:space-between;align-items:center}
+.drawer h2{margin:0;font-size:18px}
+.close{border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}
+#items{flex:1;overflow:auto;padding:12px 16px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .em{font-size:30px}
+.row .info{flex:1;font-size:14px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:28px;height:28px;border:0;border-radius:8px;background:#efebff;color:var(--main-d);font-weight:700;cursor:pointer}
+.foot{padding:14px 16px;border-top:1px solid var(--line)}
+.foot input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px}
+.foot select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;font-size:14px;background:#fff}
+.line{display:flex;justify-content:space-between;margin:4px 0;font-size:14px}
+.total{font-size:17px;font-weight:800}
+.order{width:100%;border:0;background:var(--main);color:#fff;padding:13px;border-radius:12px;font-weight:700;cursor:pointer;margin-top:8px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;font-size:14px}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+.tabs{display:flex;background:#fff;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;padding:14px 8px;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--main-d);border-bottom-color:var(--main)}
+#sell{display:none;padding:16px;max-width:560px;margin:0 auto}
+#sell h2{margin:4px 0 6px}
+#sell p{color:var(--muted);font-size:14px;margin:0 0 14px}
+#sell input,#sell textarea,#sell select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;font-size:14px;font-family:inherit;background:#fff}
+#sell textarea{min-height:90px;resize:vertical}
+.paynote{font-size:12px;color:var(--muted);margin:-2px 0 8px;line-height:1.4}
+.pic{position:relative;height:130px;font-size:64px}
+.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#ffffff4d,transparent 45%);pointer-events:none}
+.pic:has(img)::after{display:none}
+.pic span{filter:drop-shadow(0 10px 10px #0006);transition:transform .25s}
+.card{border-radius:16px;box-shadow:0 4px 14px #2a1a7014;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px #2a1a7026}
+.card:hover .pic span{transform:scale(1.12) rotate(-4deg)}
+.c-tech{background:radial-gradient(circle at 30% 25%,#7b6bff,#1b1446)}
+.c-acc{background:radial-gradient(circle at 30% 25%,#35c2d6,#0d3b4f)}
+.c-food{background:radial-gradient(circle at 30% 25%,#ffd27a,#d9822b)}
+.c-fruit{background:radial-gradient(circle at 30% 25%,#ffb199,#e0457b)}
+.c-home{background:radial-gradient(circle at 30% 25%,#9be7c4,#1f8a70)}
+.c-cloth{background:radial-gradient(circle at 30% 25%,#c9b6ff,#6a4bd8)}
+.c-beauty{background:radial-gradient(circle at 30% 25%,#ffc2e2,#c2549e)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 class="logo">🛍️ Sel Market</h1>
+    <div class="actions">
+      <div class="lang"><button id="l-uz" onclick="setLang('uz')">UZ</button><button id="l-ru" onclick="setLang('ru')">RU</button></div>
+      <button class="cart-btn" onclick="openCart()">🛒<b id="count">0</b></button>
+    </div>
+  </div>
+  <input id="search" oninput="render()">
+</header>
+<div class="tabs"><button id="tab-buy" class="on" onclick="showTab('buy')"></button><button id="tab-sell" onclick="showTab('sell')"></button></div>
+<div id="shop">
+<nav id="cats"></nav>
+<div class="banner"><h2 id="bt"></h2><p id="bp"></p></div>
+<div class="grid" id="grid"></div>
+</div>
+<section id="sell">
+  <h2 id="sellTitle"></h2><p id="sellText"></p>
+  <input id="sName"><input id="sPhone" type="tel"><input id="sItem"><input id="sPrice" type="number" inputmode="numeric">
+  <select id="sCond"></select>
+  <textarea id="sDesc"></textarea>
+  <button class="order" id="sellBtn" onclick="sendSell()"></button>
+</section>
+<footer id="ft"></footer>
+
+<div class="overlay" id="ov" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer">
+  <header><h2 id="ct"></h2><button class="close" onclick="closeCart()">×</button></header>
+  <div id="items"></div>
+  <div class="foot">
+    <div class="line"><span id="l-sub"></span><span id="sub">0</span></div>
+    <div class="line"><span id="l-del"></span><span id="del">0</span></div>
+    <div class="line total"><span id="l-tot"></span><span id="tot">0</span></div>
+    <input id="name">
+    <input id="phone" type="tel">
+    <input id="addr">
+    <select id="pay" onchange="payNote()"></select>
+    <div class="paynote" id="paynote"></div>
+    <button class="order" id="orderBtn" onclick="order()"></button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== TELEGRAM SOZLAMALARI =====
+const TG_BOT_TOKEN="";   // @BotFather bergan token, masalan "123456:ABC..."
+const TG_CHAT_ID="";     // sizning chat ID (raqam) yoki guruh ID
+const TG_USERNAME="";    // zaxira: sizning Telegram username (@siz'iz), token bo'lmasa shu ochiladi
+const T={
+ uz:{search:"🔎 Mahsulot qidirish",bt:"Sel Marketga xush kelibsiz!",bp:"Qulay narxlar, tez yetkazib berish. 150 000 so'mdan yuqori buyurtmaga yetkazish bepul!",
+  cart:"🛒 Savat",empty:"Savat bo'sh",nothing:"Hech narsa topilmadi",add:"Savatga qo'shish",added:"Savatga qo'shildi ✓",
+  sub:"Mahsulotlar",del:"Yetkazib berish",tot:"Jami",free:"Bepul",name:"Ismingiz",phone:"Telefon raqam",addr:"Yetkazish manzili",
+  order:"Buyurtma berish",fill:"Iltimos, barcha maydonlarni to'ldiring",ok:"Buyurtmangiz qabul qilindi! Tez orada bog'lanamiz.",som:"so'm",
+  buy:"🛒 Sotib olish",sell:"🏷️ Sotish",sellTitle:"Mahsulotingizni soting",sellText:"Sotmoqchi bo'lgan mahsulot ma'lumotini yuboring, biz siz bilan bog'lanamiz.",
+  sName:"Ismingiz",sPhone:"Telefon raqam",sItem:"Mahsulot nomi",sPrice:"Narxi (so'm)",sDesc:"Tavsif (holati, xususiyatlari)",sNew:"Yangi",sUsed:"Ishlatilgan",sSend:"Arizani yuborish",sFill:"Ism, telefon, mahsulot va narxni yozing",sOk:"Arizangiz yuborildi! Tez orada bog'lanamiz.",
+  payCash:"To'lov yetkazib berilganda naqd pul bilan qabul qilinadi.",payOther:"Demo rejim: to'lov hozircha onlayn yechilmaydi. Buyurtmadan keyin siz bilan bog'lanib, to'lovni tasdiqlaymiz.",
+  ft:"Sel Market © 2026. Barcha huquqlar himoyalangan.",},
+ ru:{search:"🔎 Поиск товаров",bt:"Добро пожаловать в Sel Market!",bp:"Удобные цены, быстрая доставка. Бесплатная доставка при заказе от 150 000 сум!",
+  cart:"🛒 Корзина",empty:"Корзина пуста",nothing:"Ничего не найдено",add:"В корзину",added:"Добавлено в корзину ✓",
+  sub:"Товары",del:"Доставка",tot:"Итого",free:"Бесплатно",name:"Ваше имя",phone:"Номер телефона",addr:"Адрес доставки",
+  order:"Оформить заказ",fill:"Пожалуйста, заполните все поля",ok:"Ваш заказ принят! Скоро мы свяжемся с вами.",som:"сум",
+  buy:"🛒 Купить",sell:"🏷️ Продать",sellTitle:"Продайте свой товар",sellText:"Отправьте информацию о товаре, и мы свяжемся с вами.",
+  sName:"Ваше имя",sPhone:"Номер телефона",sItem:"Название товара",sPrice:"Цена (сум)",sDesc:"Описание (состояние, характеристики)",sNew:"Новый",sUsed:"Б/у",sSend:"Отправить заявку",sFill:"Укажите имя, телефон, товар и цену",sOk:"Заявка отправлена! Скоро свяжемся с вами.",
+  payCash:"Оплата наличными при получении заказа.",payOther:"Демо-режим: онлайн-оплата пока не списывается. После заказа мы свяжемся с вами и подтвердим оплату.",
+  ft:"Sel Market © 2026. Все права защищены.",}
+};
+const CATS=[
+ {id:"all",uz:"Barchasi",ru:"Все",e:"🛍️"},
+ {id:"tech",uz:"Texnika",ru:"Техника",e:"📱"},
+ {id:"acc",uz:"Aksessuarlar",ru:"Аксессуары",e:"🎧"},
+ {id:"food",uz:"Oziq-ovqat",ru:"Продукты",e:"🍎"},
+ {id:"fruit",uz:"Mevalar",ru:"Фрукты",e:"🍇"},
+ {id:"home",uz:"Uy-ro'zg'or",ru:"Для дома",e:"🏠"},
+ {id:"cloth",uz:"Kiyim",ru:"Одежда",e:"👕"},
+ {id:"beauty",uz:"Go'zallik",ru:"Красота",e:"🧴"}
+];
+const P=[
+ {id:1,c:"tech",e:"📱",uz:"Samsung Galaxy A56 5G, 8/256 GB",ru:"Samsung Galaxy A56 5G, 8/256 ГБ",p:6400000,d:{uz:"6.7\" Super AMOLED, 120 Hz • 50 MP asosiy kamera • 5000 mAh, 45W tez zaryad • IP67 himoya • 8 GB RAM / 256 GB xotira",ru:"6.7\" Super AMOLED, 120 Гц • основная камера 50 Мп • 5000 мАч, быстрая зарядка 45 Вт • защита IP67 • 8 ГБ ОЗУ / 256 ГБ памяти"}},
+ {id:2,c:"tech",e:"💻",uz:"ASUS Vivobook 15, Core i5, 16/512 GB",ru:"ASUS Vivobook 15, Core i5, 16/512 ГБ",p:13000000,d:{uz:"15.6\" Full HD ekran • Intel Core i5-1235U • 16 GB RAM • 512 GB SSD",ru:"15.6\" Full HD • Intel Core i5-1235U • 16 ГБ ОЗУ • SSD 512 ГБ"}},
+ {id:3,c:"tech",e:"📲",uz:"Samsung Galaxy Tab A9+ 11\", 4/64 GB",ru:"Samsung Galaxy Tab A9+ 11\", 4/64 ГБ",p:3600000,d:{uz:"11\" ekran, 90 Hz • Snapdragon 695 • 7040 mAh batareya • 4 ta karnay",ru:"11\" экран, 90 Гц • Snapdragon 695 • аккумулятор 7040 мАч • 4 динамика"}},
+ {id:4,c:"tech",e:"⌚",uz:"Xiaomi Redmi Watch 5 Active",ru:"Xiaomi Redmi Watch 5 Active",p:900000,d:{uz:"2.0\" ekran • Bluetooth orqali qo'ng'iroq • 5 ATM suv himoyasi • 18 kungacha ishlaydi",ru:"2.0\" экран • звонки по Bluetooth • водозащита 5 ATM • до 18 дней работы"}},
+ {id:5,c:"acc",e:"🎧",uz:"Xiaomi Redmi Buds 5",ru:"Xiaomi Redmi Buds 5",p:360000,d:{uz:"Shovqinni bostirish (ANC) • Bluetooth 5.3 • g'ilof bilan 40 soatgacha ishlaydi",ru:"Шумоподавление (ANC) • Bluetooth 5.3 • до 40 часов с кейсом"}},
+ {id:6,c:"acc",e:"🔋",uz:"Xiaomi Power Bank 20000 mAh, 22.5W",ru:"Xiaomi Power Bank 20000 мАч, 22.5 Вт",p:320000,d:{uz:"Sig'imi 20000 mAh • 22.5W tez zaryad • USB-C va USB-A portlar",ru:"Ёмкость 20000 мАч • быстрая зарядка 22.5 Вт • порты USB-C и USB-A"}},
+ {id:7,c:"acc",e:"🔊",uz:"JBL Go 4 Bluetooth karnay",ru:"JBL Go 4 Bluetooth колонка",p:440000,d:{uz:"Ixcham, IP67 suv va chang himoyasi • 7 soatgacha ishlaydi • Bluetooth 5.3",ru:"Компактная, защита IP67 • до 7 часов работы • Bluetooth 5.3"}},
+ {id:8,c:"acc",e:"🔌",uz:"Samsung 25W zaryad adapteri",ru:"Зарядное устройство Samsung 25 Вт",p:140000,d:{uz:"USB-C port • 25W tez zaryad • Samsung va boshqa USB-C telefonlar uchun",ru:"Порт USB-C • быстрая зарядка 25 Вт • для Samsung и других телефонов с USB-C"}},
+ {id:9,c:"food",e:"🍞",uz:"Non",ru:"Хлеб",p:10000,d:{uz:"Bug'doy uni noni • quruq va salqin joyda saqlang",ru:"Пшеничный хлеб • хранить в сухом прохладном месте"}},
+ {id:10,c:"food",e:"🥚",uz:"Tuxum, 10 dona",ru:"Яйца, 10 шт",p:50000,d:{uz:"Tovuq tuxumi, 10 dona • muzlatgichda saqlang",ru:"Куриные яйца, 10 шт • хранить в холодильнике"}},
+ {id:11,c:"fruit",e:"🍎",uz:"Olma, 1 kg",ru:"Яблоки, 1 кг",p:24000,d:{uz:"Shirin olma • tola va vitaminlarga boy • 1 kg",ru:"Сладкие яблоки • богаты клетчаткой и витаминами • 1 кг"}},
+ {id:12,c:"food",e:"🥛",uz:"Sut, 1 litr",ru:"Молоко, 1 л",p:26000,d:{uz:"Sigir suti, 1 litr • muzlatgichda saqlang",ru:"Коровье молоко, 1 л • хранить в холодильнике"}},
+ {id:13,c:"food",e:"🍚",uz:"Guruch, 1 kg",ru:"Рис, 1 кг",p:36000,d:{uz:"Osh va garnir uchun guruch • 1 kg • quruq joyda saqlang",ru:"Рис для плова и гарнира • 1 кг • хранить в сухом месте"}},
+ {id:14,c:"food",e:"🍵",uz:"Choy",ru:"Чай",p:44000,d:{uz:"Quruq choy barglari • damlab ichiladi • quruq joyda saqlang",ru:"Сухой листовой чай • заваривается • хранить в сухом месте"}},
+ {id:15,c:"home",e:"🍳",uz:"Tova (skovorodka)",ru:"Сковорода",p:178000,d:{uz:"Yopishmaydigan qoplama • kundalik pishirish uchun • barcha plita turlariga mos bo'lishi modelga bog'liq",ru:"Антипригарное покрытие • для ежедневной готовки • совместимость с плитами зависит от модели"}},
+ {id:16,c:"home",e:"🫖",uz:"Choynak",ru:"Чайник",p:258000,d:{uz:"Zanglamaydigan po'lat • 2 litr atrofida • gaz plitasi uchun",ru:"Нержавеющая сталь • около 2 литров • для газовой плиты"}},
+ {id:17,c:"home",e:"🧹",uz:"Changyutgich",ru:"Пылесос",p:1798000,d:{uz:"Uy uchun changyutgich • chang yig'ish idishi • kuchli so'rish",ru:"Бытовой пылесос • контейнер для пыли • сильная тяга"}},
+ {id:18,c:"home",e:"🧼",uz:"Kir yuvish kukuni",ru:"Стиральный порошок",p:54000,d:{uz:"Kir yuvish mashinasi va qo'lda yuvish uchun • quruq joyda saqlang",ru:"Для стиральной машины и ручной стирки • хранить в сухом месте"}},
+ {id:19,c:"cloth",e:"🧥",uz:"Hudi",ru:"Худи",p:598000,d:{uz:"Paxta aralash mato • kapyushon va cho'ntak bilan • bahor-kuz uchun",ru:"Хлопковая смесь • капюшон и карман • для весны и осени"}},
+ {id:20,c:"cloth",e:"👕",uz:"Futbolka",ru:"Футболка",p:198000,d:{uz:"100% paxta • yumshoq va yengil • har kuni kiyish uchun",ru:"100% хлопок • мягкая и лёгкая • на каждый день"}},
+ {id:21,c:"cloth",e:"👟",uz:"Krossovka",ru:"Кроссовки",p:900000,d:{uz:"Yengil taglik • kundalik va sport uchun • yumshoq ichki qismi",ru:"Лёгкая подошва • для повседневной носки и спорта • мягкая стелька"}},
+ {id:22,c:"cloth",e:"🧦",uz:"Paypoq, 3 juft",ru:"Носки, 3 пары",p:70000,d:{uz:"Paxta aralash • 3 juftlik to'plam • kundalik foydalanish uchun",ru:"Хлопковая смесь • набор из 3 пар • на каждый день"}},
+ {id:23,c:"beauty",e:"🧴",uz:"Parfyum",ru:"Парфюм",p:698000,d:{uz:"Doimiy hid beruvchi atir • sovg'a uchun ham mos • quyoshdan saqlang",ru:"Стойкий аромат • подходит в подарок • беречь от солнца"}},
+ {id:24,c:"beauty",e:"🧴",uz:"Shampun",ru:"Шампунь",p:98000,d:{uz:"Kundalik soch yuvish uchun • namlik va yumshoqlik beradi",ru:"Для ежедневного мытья волос • увлажняет и смягчает"}},
+ {id:25,c:"fruit",e:"🍌",uz:"Banan, 1 kg",ru:"Бананы, 1 кг",p:44000,d:{uz:"Kaliyga boy • tez to'yintiradi • xona haroratida saqlang",ru:"Богаты калием • быстро насыщают • хранить при комнатной температуре"}},
+ {id:26,c:"fruit",e:"🍇",uz:"Uzum, 1 kg",ru:"Виноград, 1 кг",p:50000,d:{uz:"Shirin uzum • 1 kg • yuvib iste'mol qiling",ru:"Сладкий виноград • 1 кг • перед употреблением мыть"}},
+ {id:27,c:"fruit",e:"🍉",uz:"Tarvuz, 1 kg",ru:"Арбуз, 1 кг",p:12000,d:{uz:"Suvli va shirin • 1 kg narxi • yoz mevasi",ru:"Сочный и сладкий • цена за 1 кг • летний фрукт"}},
+ {id:28,c:"fruit",e:"🍈",uz:"Qovun, 1 kg",ru:"Дыня, 1 кг",p:16000,d:{uz:"Xushbo'y va shirin • 1 kg narxi",ru:"Ароматная и сладкая • цена за 1 кг"}},
+ {id:29,c:"fruit",e:"🍑",uz:"Shaftoli, 1 kg",ru:"Персики, 1 кг",p:40000,d:{uz:"Yumshoq va xushbo'y • 1 kg • vitamin A va C manbai",ru:"Мягкие и ароматные • 1 кг • источник витаминов A и C"}},
+ {id:30,c:"fruit",e:"🍊",uz:"Apelsin, 1 kg",ru:"Апельсины, 1 кг",p:56000,d:{uz:"C vitaminiga boy • 1 kg • sharbat va yeyish uchun",ru:"Богаты витамином C • 1 кг • для сока и еды"}},
+ {id:31,c:"fruit",e:"🍋",uz:"Limon, 1 kg",ru:"Лимоны, 1 кг",p:60000,d:{uz:"C vitaminiga boy • 1 kg • choy va ovqatga",ru:"Богаты витамином C • 1 кг • для чая и блюд"}},
+ {id:32,c:"fruit",e:"🍐",uz:"Nok, 1 kg",ru:"Груши, 1 кг",p:36000,d:{uz:"Shirin va sersuv • 1 kg • tolaga boy",ru:"Сладкие и сочные • 1 кг • богаты клетчаткой"}},
+ {id:33,c:"fruit",e:"🍒",uz:"Gilos, 1 kg",ru:"Черешня, 1 кг",p:90000,d:{uz:"Shirin-nordon • 1 kg • mavsumiy meva",ru:"Сладко-кислая • 1 кг • сезонная ягода"}},
+ {id:34,c:"fruit",e:"🍓",uz:"Qulupnay, 1 kg",ru:"Клубника, 1 кг",p:120000,d:{uz:"Xushbo'y va shirin • 1 kg • muzlatgichda saqlang",ru:"Ароматная и сладкая • 1 кг • хранить в холодильнике"}},
+ {id:35,c:"fruit",e:"🥭",uz:"Mango, 1 kg",ru:"Манго, 1 кг",p:140000,d:{uz:"Shirin tropik meva • 1 kg • A va C vitaminlari",ru:"Сладкий тропический фрукт • 1 кг • витамины A и C"}},
+ {id:36,c:"fruit",e:"🍍",uz:"Ananas, 1 dona",ru:"Ананас, 1 шт",p:110000,d:{uz:"Shirin-nordon tropik meva • 1 dona",ru:"Сладко-кислый тропический фрукт • 1 шт"}},
+ {id:37,c:"fruit",e:"🥝",uz:"Kivi, 1 kg",ru:"Киви, 1 кг",p:80000,d:{uz:"C vitaminiga boy • 1 kg • shirin-nordon",ru:"Богат витамином C • 1 кг • сладко-кислый"}},
+ {id:38,c:"tech",e:"📱",uz:"Samsung Galaxy A26 5G, 8/256 GB",ru:"Samsung Galaxy A26 5G, 8/256 ГБ",p:3812000,d:{uz:"6.7\" Super AMOLED, 90 Hz • 50 MP kamera (OIS) • 5000 mAh • IP67 himoya • 8 GB RAM / 256 GB xotira",ru:"6.7\" Super AMOLED, 90 Гц • камера 50 Мп (OIS) • 5000 мАч • защита IP67 • 8 ГБ ОЗУ / 256 ГБ памяти"}},
+ {id:39,c:"tech",e:"📱",uz:"Samsung Galaxy A36 5G, 8/128 GB",ru:"Samsung Galaxy A36 5G, 8/128 ГБ",p:3905000,d:{uz:"6.7\" Super AMOLED, 120 Hz • 50 MP kamera (OIS) • 5000 mAh, 45W tez zaryad • IP67 himoya • 8 GB RAM / 128 GB xotira",ru:"6.7\" Super AMOLED, 120 Гц • камера 50 Мп (OIS) • 5000 мАч, быстрая зарядка 45 Вт • защита IP67 • 8 ГБ ОЗУ / 128 ГБ памяти"}},
+ {id:40,c:"tech",e:"📱",uz:"Honor 400 Pro, 12/512 GB",ru:"Honor 400 Pro, 12/512 ГБ",p:7433000,d:{uz:"6.7\" AMOLED, 120 Hz • 200 MP asosiy kamera • Snapdragon 8 Gen 3 • katta batareya, tez zaryad • 12 GB RAM / 512 GB xotira",ru:"6.7\" AMOLED, 120 Гц • основная камера 200 Мп • Snapdragon 8 Gen 3 • ёмкий аккумулятор, быстрая зарядка • 12 ГБ ОЗУ / 512 ГБ памяти"}},
+ {id:41,c:"tech",e:"📱",uz:"Huawei Mate 70 Pro, 12/512 GB",ru:"Huawei Mate 70 Pro, 12/512 ГБ",p:10744000,d:{uz:"6.9\" LTPO OLED ekran • professional kamera tizimi • 5500 mAh atrofida batareya, tez simli va simsiz zaryad • 12 GB RAM / 512 GB xotira",ru:"6.9\" LTPO OLED • профессиональная система камер • аккумулятор около 5500 мАч, быстрая проводная и беспроводная зарядка • 12 ГБ ОЗУ / 512 ГБ памяти"}},
+ {id:42,c:"tech",e:"📱",uz:"Apple iPhone 18 Pro Max, 256 GB",ru:"Apple iPhone 18 Pro Max, 256 ГБ",p:21999000,d:{uz:"6.9\" Super Retina XDR OLED • A20 Pro chipi • 48 MP Fusion asosiy kamera • videoni 45 soatgacha ko'rish • IP68 himoya • 12 GB RAM / 256 GB xotira",ru:"6.9\" Super Retina XDR OLED • чип A20 Pro • основная камера 48 Мп Fusion • воспроизведение видео до 45 часов • защита IP68 • 12 ГБ ОЗУ / 256 ГБ памяти"}},
+ {id:43,c:"tech",e:"📲",uz:"Apple iPad 11\" (A16), 128 GB Wi-Fi",ru:"Apple iPad 11\" (A16), 128 ГБ Wi-Fi",p:6599000,d:{uz:"11\" Liquid Retina ekran • A16 chipi • 128 GB xotira • 6 GB RAM • Wi-Fi • iPadOS",ru:"11\" экран Liquid Retina • чип A16 • 128 ГБ памяти • 6 ГБ ОЗУ • Wi-Fi • iPadOS"}}
+];
+const PAY=[
+ {g:{uz:"Naqd pul",ru:"Наличные"},m:[{uz:"💵 Naqd pul (yetkazilganda)",ru:"💵 Наличными при получении",cash:1}]},
+ {g:{uz:"Bank kartalari",ru:"Банковские карты"},m:["💳 Humo","💳 Uzcard","💳 Visa","💳 Mastercard","💳 UnionPay"]},
+ {g:{uz:"Elektron hamyonlar",ru:"Электронные кошельки"},m:["📱 Click","📱 Payme","💜 Uzum Bank","🟣 Uzum Pay","🟢 Paynet","🔵 OSON","🍊 Apelsin"]},
+ {g:{uz:"Bank o'tkazmasi",ru:"Банковский перевод"},m:["🏦 Milliy bank (NBU)","🏦 Xalq banki","🏦 Asakabank","🏦 Agrobank","🏦 SQB","🏦 Ipoteka bank","🏦 Kapitalbank","🏦 Hamkorbank","🏦 Ipak Yo'li banki","🏦 Anorbank","🏦 TBC Bank","🏦 Davr bank","🏦 Orient Finans bank","🏦 Infinbank","🏦 Turonbank","🏦 Aloqabank"]}
+];
+let tab="buy";
+let lang=localStorage.getItem("lang")||"uz",cat="all",cart=JSON.parse(localStorage.getItem("cart")||"{}");
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("ru-RU")+" "+T[lang].som;
+function setLang(l){lang=l;localStorage.setItem("lang",l);document.documentElement.lang=l;applyText();render();renderCart()}
+function applyText(){
+ const t=T[lang];
+ $("search").placeholder=t.search;$("bt").textContent=t.bt;$("bp").textContent=t.bp;$("ct").textContent=t.cart;
+ $("l-sub").textContent=t.sub;$("l-del").textContent=t.del;$("l-tot").textContent=t.tot;
+ $("name").placeholder=t.name;$("phone").placeholder=t.phone;$("addr").placeholder=t.addr;
+ $("orderBtn").textContent=t.order;$("ft").textContent=t.ft;
+ const cur=$("pay").value;
+ $("pay").innerHTML=PAY.map(g=>`<optgroup label="${g.g[lang]}">`+g.m.map(m=>{const v=typeof m==="string"?m:m[lang];return `<option value="${v}" data-cash="${m.cash?1:0}">${v}</option>`}).join("")+"</optgroup>").join("");
+ if(cur&&[...$("pay").options].some(o=>o.value===cur))$("pay").value=cur;
+ payNote();
+ $("tab-buy").textContent=t.buy;$("tab-sell").textContent=t.sell;
+ $("sellTitle").textContent=t.sellTitle;$("sellText").textContent=t.sellText;
+ $("sName").placeholder=t.sName;$("sPhone").placeholder=t.sPhone;$("sItem").placeholder=t.sItem;$("sPrice").placeholder=t.sPrice;$("sDesc").placeholder=t.sDesc;
+ $("sCond").innerHTML=`<option>${t.sNew}</option><option>${t.sUsed}</option>`;$("sellBtn").textContent=t.sSend;
+ $("l-uz").className=lang==="uz"?"on":"";$("l-ru").className=lang==="ru"?"on":"";
+ $("cats").innerHTML=CATS.map(c=>`<button class="${c.id===cat?"on":""}" onclick="setCat('${c.id}')">${c.e} ${c[lang]}</button>`).join("");
+}
+function setCat(c){cat=c;applyText();render()}
+function render(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=P.filter(p=>(cat==="all"||p.c===cat)&&(p.uz+" "+p.ru).toLowerCase().includes(q));
+ $("grid").innerHTML=list.length?list.map(p=>`<div class="card"><div class="pic c-${p.c}"><img src="images/${p.id}.jpg" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${p.e}'}))"></div><h3>${p[lang]}</h3>${p.d?`<small class="desc">${p.d[lang]}</small>`:""}<div class="price">${fmt(p.p)}</div><button onclick="add(${p.id})">${T[lang].add}</button></div>`).join(""):`<div class="empty" style="grid-column:1/-1">${T[lang].nothing}</div>`;
+}
+function save(){localStorage.setItem("cart",JSON.stringify(cart))}
+function add(id){cart[id]=(cart[id]||0)+1;save();renderCart();toast(T[lang].added)}
+function chg(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();renderCart()}
+function renderCart(){
+ const ids=Object.keys(cart);let sub=0,cnt=0;
+ $("items").innerHTML=ids.length?ids.map(id=>{const p=P.find(x=>x.id==id),q=cart[id];sub+=p.p*q;cnt+=q;
+  return `<div class="row"><div class="em">${p.e}</div><div class="info">${p[lang]}<br><b>${fmt(p.p*q)}</b></div><div class="qty"><button onclick="chg(${id},-1)">−</button>${q}<button onclick="chg(${id},1)">+</button></div></div>`}).join(""):`<div class="empty">${T[lang].empty}</div>`;
+ const del=sub===0||sub>=150000?0:15000;
+ $("count").textContent=cnt;$("sub").textContent=fmt(sub);
+ $("del").textContent=sub===0?fmt(0):(del===0?T[lang].free:fmt(del));
+ $("tot").textContent=fmt(sub+del);
+}
+function openCart(){$("drawer").classList.add("show");$("ov").classList.add("show")}
+function closeCart(){$("drawer").classList.remove("show");$("ov").classList.remove("show")}
+function payNote(){const o=$("pay").selectedOptions[0];$("paynote").textContent=o&&o.dataset.cash==="1"?T[lang].payCash:T[lang].payOther}
+function showTab(t){tab=t;$("shop").style.display=t==="buy"?"block":"none";$("sell").style.display=t==="sell"?"block":"none";$("tab-buy").className=t==="buy"?"on":"";$("tab-sell").className=t==="sell"?"on":"";window.scrollTo({top:0})}
+async function sendTG(text){
+ if(TG_BOT_TOKEN&&TG_CHAT_ID){
+  const r=await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TG_CHAT_ID,text})});
+  if(!r.ok)throw new Error("tg");return true;
+ }
+ if(TG_USERNAME){window.open(`https://t.me/${TG_USERNAME.replace("@","")}?text=${encodeURIComponent(text)}`,"_blank");return true}
+ toast("Telegram sozlanmagan");return false;
+}
+async function order(){
+ if(!Object.keys(cart).length){toast(T[lang].empty);return}
+ if(!$("name").value.trim()||!$("phone").value.trim()||!$("addr").value.trim()){toast(T[lang].fill);return}
+ let sub=0;
+ const lines=Object.keys(cart).map(id=>{const p=P.find(x=>x.id==id),q=cart[id];sub+=p.p*q;return `${p.e} ${p.uz} x${q} = ${(p.p*q).toLocaleString("ru-RU")}`});
+ const del=sub>=150000?0:15000;
+ const text=`🛒 Yangi buyurtma / Новый заказ\n\n👤 ${$("name").value.trim()}\n📞 ${$("phone").value.trim()}\n📍 ${$("addr").value.trim()}\n💳 ${$("pay").value}\n\n${lines.join("\n")}\n\n🚚 ${del.toLocaleString("ru-RU")}\n💰 Jami: ${(sub+del).toLocaleString("ru-RU")} so'm`;
+ const btn=$("orderBtn");btn.disabled=true;
+ try{
+  if(await sendTG(text)){
+   alert(T[lang].ok);cart={};save();renderCart();closeCart();
+   $("name").value=$("phone").value=$("addr").value="";
+  }
+ }catch(e){toast(lang==="uz"?"Xatolik, qayta urinib ko'ring":"Ошибка, попробуйте ещё раз")}
+ btn.disabled=false;
+}
+async function sendSell(){
+ const v=id=>$(id).value.trim();
+ if(!v("sName")||!v("sPhone")||!v("sItem")||!v("sPrice")){toast(T[lang].sFill);return}
+ const text=`🏷️ Sotish uchun ariza / Заявка на продажу\n\n👤 ${v("sName")}\n📞 ${v("sPhone")}\n📦 ${v("sItem")} (${$("sCond").value})\n💰 ${Number(v("sPrice")).toLocaleString("ru-RU")} so'm\n📝 ${v("sDesc")||"-"}`;
+ const btn=$("sellBtn");btn.disabled=true;
+ try{
+  if(await sendTG(text)){alert(T[lang].sOk);["sName","sPhone","sItem","sPrice","sDesc"].forEach(i=>$(i).value="")}
+ }catch(e){toast(lang==="uz"?"Xatolik, qayta urinib ko'ring":"Ошибка, попробуйте ещё раз")}
+ btn.disabled=false;
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1500)}
+document.documentElement.lang=lang;applyText();render();renderCart();
+</script>
+</body>
+</html>
